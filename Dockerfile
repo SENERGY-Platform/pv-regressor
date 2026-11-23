@@ -7,6 +7,9 @@ ENV UV_LINK_MODE=copy
 # Ray's uv hook pins Ray workers to this Python; without it, to the image's exact
 # patch release, which the Ray cluster need not have.
 ENV UV_PYTHON=3.10
+# Ray uploads the working directory to the workers. A virtualenv inside it travels along and
+# is rebuilt there over the uploaded copy, which left a broken pandas on some workers.
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv
 RUN apt-get update && apt-get install -y --no-install-recommends git
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project
