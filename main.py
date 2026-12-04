@@ -231,6 +231,14 @@ class Operator(MLOperator):
             "initial_phase": initial_phase,
         }], None
 
+    def correct(self, data, selector, device_id, timestamp, correction):
+        # Ignored. The operator holds no history of its inputs: it trains from the stored history and
+        # infers from the forecast of each message. The forecasts are stamped with the forecast hour,
+        # not the input time, so no earlier output can be addressed either.
+        logger.info(f"ignoring correction of {device_id} ({selector}) at {timestamp.isoformat()}, "
+                    f"source: {correction.source}")
+        return None
+
 
 def sequence_offset_us(lead):
     """Microseconds added to the output time; larger for a shorter lead, 0 without one."""
