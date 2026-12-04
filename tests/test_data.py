@@ -53,6 +53,8 @@ def power(*samples):
 
 def test_forecast_joins_power_of_the_preceding_hour():
     weather = pd.DataFrame([forecast("2026-06-01T12:00:00Z")])
+    # The millisecond sample is not decoration: it mixes two precisions in one
+    # column, which is what as_utc has to parse without dropping a row.
     measured = power(
         ("2026-06-01T10:59:59Z", 999.0),
         ("2026-06-01T11:00:00Z", 100.0),

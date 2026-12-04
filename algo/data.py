@@ -58,7 +58,10 @@ def identify_input_frames(frames):
 
 
 def as_utc(series):
-    return pd.to_datetime(series, utc=True, errors="coerce")
+    # ISO8601 rather than pandas' format inference: the platform mixes second and
+    # millisecond precision in one column, and inference takes the first row's
+    # format and coerces every other row to NaT, which the callers' dropna drops.
+    return pd.to_datetime(series, utc=True, errors="coerce", format="ISO8601")
 
 
 def column(frame, name):
