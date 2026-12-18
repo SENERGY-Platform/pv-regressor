@@ -1,5 +1,5 @@
 name: Tests
-# Called by the Dependabot automation only: the release workflow tests every push before it builds.
+# Called by the Dependabot automation only.
 on:
   workflow_call:
 jobs:
