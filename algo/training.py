@@ -32,6 +32,14 @@ from algo.model import PVForecastModel
 @ray.remote
 def train_remote(dataset_handles, latitude, longitude, min_training_hours, estimator_params):
     frames = [dataset.to_pandas(limit=None) for dataset in dataset_handles]
+    if any(frame.empty for frame in frames):
+        # An input without history yet, such as a fresh import, also arrives without columns.
+        return None, {
+            "status": "insufficient_data",
+            "input_rows": [int(len(frame)) for frame in frames],
+            "matched_hours": 0,
+            "minimum_training_hours": int(min_training_hours),
+        }
     weather, power = identify_input_frames(frames)
     joined = build_training_frame(weather, power)
     unique_hours = int(joined["target_hour"].nunique()) if not joined.empty else 0

@@ -30,6 +30,8 @@ from algo.data import (
     identify_input_frames,
 )
 
+from algo.training import train_remote
+
 
 LAT, LONG = 51.34, 12.36
 
@@ -180,3 +182,31 @@ def test_identify_input_frames_by_columns():
     assert identify_input_frames([measured, weather]) == (weather, measured)
     with pytest.raises(ValueError):
         identify_input_frames([measured])
+
+
+class StubDataset:
+    def __init__(self, frame):
+        self.frame = frame
+
+    def to_pandas(self, limit):
+        return self.frame
+
+
+def test_training_waits_for_an_input_without_history():
+    measured = power(("2026-06-01T11:00:00Z", 100.0))
+    # Ray returns a dataset without rows as a frame without columns.
+    datasets = [StubDataset(pd.DataFrame()), StubDataset(measured)]
+
+    model, report = train_remote._function(datasets, LAT, LONG, 48, {})
+
+    assert model is None
+    assert report["status"] == "insufficient_data"
+    assert report["matched_hours"] == 0
+
+
+def test_training_rejects_an_input_with_unknown_columns():
+    unknown = pd.DataFrame({"time": ["2026-06-01T11:00:00Z"], "other": [1.0]})
+    datasets = [StubDataset(unknown), StubDataset(power(("2026-06-01T11:00:00Z", 100.0)))]
+
+    with pytest.raises(ValueError):
+        train_remote._function(datasets, LAT, LONG, 48, {})
