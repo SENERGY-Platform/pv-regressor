@@ -1,4 +1,4 @@
-FROM python:3.10-slim
+FROM python:3.15-slim
 COPY --from=ghcr.io/astral-sh/uv:0.11.16 /uv /uvx /bin/
 LABEL org.opencontainers.image.source https://github.com/SENERGY-Platform/pv-regressor
 WORKDIR /usr/src/app
